@@ -1,0 +1,4 @@
+# Dependency manifests: request review from both maintainers on Dependabot PRs
+# (the dependabot.yml reviewers option is retired; GitHub uses CODEOWNERS).
+/package-lock.json @ghadeerraad @gre-dev
+/package.json @ghadeerraad @gre-dev
