@@ -51,7 +51,7 @@ npm install greip.js@3
 Add the following script tag to your HTML file:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/Greipio/javascript@v3.0.0/greip.bundle.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/gh/Greipio/javascript@v3.0.4/greip.bundle.js" type="text/javascript"></script>
 ```
 
 > **Note:** For Node.js environments, please use our [Node.js library](https://github.com/Greipio/node).
