@@ -10,6 +10,11 @@
 # Add repository secret GREIP_TOKEN (Greip API key with access to all endpoints)
 # so live tests run before publishing.
 #
+# SECURITY: third-party actions are pinned to commit SHAs, Node.js is pinned to an
+# exact version (bundled npm supports Trusted Publishing), lifecycle scripts are
+# not run during publish, and GREIP_TOKEN is exposed only to the test step.
+# Add repository secret GREIP_TOKEN but never NPM_TOKEN.
+#
 # RELEASE: bump package.json version via PR, tag the bump commit, publish a GitHub release.
 
 name: Publish
@@ -26,21 +31,16 @@ jobs:
   publish:
     name: Publish to npm
     runs-on: ubuntu-latest
-    env:
-      GREIP_TOKEN: ${{ secrets.GREIP_TOKEN }}
     steps:
       - name: Checkout release tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.release.tag_name }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '24'
-
-      - name: Use npm with Trusted Publishing support
-        run: npm install -g npm@latest
+          node-version: '24.24.0'
 
       - name: Verify tag matches package version
         run: |
@@ -57,7 +57,12 @@ jobs:
         run: npm ci
 
       - name: Run tests
+        env:
+          GREIP_TOKEN: ${{ secrets.GREIP_TOKEN }}
         run: npm test
 
+      - name: Lint
+        run: npm run lint
+
       - name: Publish to npm with provenance
-        run: npm publish --provenance --access public
+        run: npm publish --ignore-scripts --provenance --access public
