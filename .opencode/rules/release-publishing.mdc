@@ -1,0 +1,39 @@
+---
+description: Release, version bump, and automated publishing workflow for this repository
+alwaysApply: true
+---
+
+# Release and publishing
+
+This repository publishes `greip.js` to npm through `.github/workflows/publish.yml`.
+
+## Trigger
+
+- Publishing a **GitHub Release** (`release: published`) runs the workflow.
+- Do not push tags manually for releases. Create and publish a GitHub Release with a new tag; the release creates the tag and triggers the workflow.
+- Do not change the workflow trigger to tag push.
+
+## Version files
+
+- - `package.json` — `version`
+- `package-lock.json` — root `version` and `packages[""].version` must match `package.json`
+- Tag format: `vX.Y.Z` (for example `v3.0.5`). The tag version must exactly match the manifest version, or the workflow fails before publishing.
+
+## Release procedure
+
+1. Make code changes through a pull request to the default branch; never push directly to a protected branch.
+2. Choose the semantic version bump (patch/minor/major) and update every version file above. Update `CHANGELOG.md` with the new version and a dated summary of the changes.
+3. Open the version-bump PR and merge it through the normal review flow. The bump can be in the feature PR or in a separate release PR.
+4. As a repository admin, create a GitHub Release targeting the merged commit on the default branch:
+   - Tag: `vX.Y.Z` using the same syntax and matching version; title `v3.0.5`.
+   - Add release notes from `CHANGELOG.md`.
+   - Leave **Set as a pre-release** unchecked so the release becomes Latest. Never publish a pre-release unless that version should actually be published, because `published` fires for pre-releases too.
+   - Click **Publish release**; saving only as a draft does not trigger publishing.
+5. Watch **Actions → Publish** on the release commit until it succeeds, then verify the new version is live on npm (https://www.npmjs.com/package/greip.js) and is the latest version.
+
+## Permissions and boundaries
+
+- Creating tags and GitHub Releases requires repository admin rights because the `Protect release tags` ruleset blocks tag writes for non-admins.
+- A coding agent without admin credentials may prepare the version bump, changelog and release notes, but must stop after opening/merging the version PR and ask the owner/CTO to publish the tag or release. Never attempt to bypass the tag ruleset.
+- Do not add static registry tokens or weaken the workflow: OIDC trusted publishing is used, and `GREIP_TOKEN` is exposed only to the live-test step.
+- Do not change pinned action SHAs or exact runtime versions unless required; verify any new runtime version is available on the current GitHub `ubuntu-latest` runner before changing it.
